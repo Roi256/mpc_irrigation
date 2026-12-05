@@ -18,7 +18,11 @@ U_MAX = 10.0            # max irrigation per step [mm]                   D-02
 HORIZON = 8             # MPC prediction horizon, 8 x 6 h = 48 h          D-03
 
 # ---- simulation setup (Phase A)
-X0 = 40.0               # initial soil water at the start of a season [mm]   D-12
+X0 = 40.0               # fallback initial soil water [mm] (only when no warm-up data)   D-12
+# D-12: x0 for each dry season is computed, not chosen: simulate 1 Apr - 30 Apr with the
+# simple rule (paper parameters), starting from X_MIN, and take the soil water on 1 May.
+WARMUP_START = "04-01"
+WARMUP_X_START = 30.0   # start of the warm-up month; after 30 days only A^120 ~ 5% of it remains
 CALIB_YEAR = 2023       # calibration / tuning year                          D-10
 TEST_YEARS = (2024, 2025)
 SEASONS = {             # (start month-day, end month-day inclusive)          D-11

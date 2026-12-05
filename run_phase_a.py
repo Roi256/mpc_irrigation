@@ -12,7 +12,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from config import RESULTS, FIG, X_MIN, SEASONS
 from data import load_weather_6h, season
-from simulator import simulate, metrics
+from simulator import simulate, metrics, initial_state
 from forecast import PerfectForecast
 from controllers.baselines import NoIrrigation, RuleBased, WeeklySchedule
 
@@ -23,10 +23,11 @@ rows, trajs = [], {}
 for sname in SEASONS:
     for year in (2023, 2024, 2025):
         w = season(year, sname, W)
+        x0 = initial_state(year, sname, W)
         for ctrl in (NoIrrigation(), RuleBased(), WeeklySchedule()):
-            tr = simulate(ctrl, w, PerfectForecast(w))
+            tr = simulate(ctrl, w, PerfectForecast(w), x0=x0)
             trajs[(sname, year, ctrl.name)] = tr
-            rows.append({"season": sname, "year": year, "controller": ctrl.name,
+            rows.append({"season": sname, "year": year, "controller": ctrl.name, "x0_mm": x0,
                          "rain_mm": w["rain"].sum(), "ET_mm": w["ET"].sum(), **metrics(tr)})
 df = pd.DataFrame(rows)
 df.to_csv(RESULTS / "phase_a_metrics.csv", index=False, float_format="%.2f")

@@ -5,7 +5,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 import numpy as np
 import pandas as pd
 from config import A, X0
-from simulator import simulate, metrics, water_balance_error
+from simulator import simulate, metrics, water_balance_error, initial_state
 from forecast import PerfectForecast
 from controllers.baselines import NoIrrigation, RuleBased, WeeklySchedule
 from data import season
@@ -43,6 +43,14 @@ def test_rule_based_keeps_soil_near_threshold():
     w = season(2023)
     m = metrics(simulate(RuleBased(), w, PerfectForecast(w)))
     assert m["water_mm"] > 0
+
+
+def test_initial_state_from_warmup():
+    """x0 for the dry season comes from an April warm-up and lands near the 30-33 mm band."""
+    for y in (2023, 2024, 2025):
+        x0 = initial_state(y, "dry")
+        assert 30.0 <= x0 <= 40.0
+    assert initial_state(2023, "year") == X0
 
 
 if __name__ == "__main__":

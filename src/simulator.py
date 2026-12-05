@@ -56,3 +56,23 @@ def water_balance_error(traj, x0):
     powers = A ** np.arange(n - 1, -1, -1)
     x_end = A ** n * x0 + np.sum(powers * (traj["u"].to_numpy() + traj["d"].to_numpy()))
     return abs(x_end - traj["x_next"].iloc[-1])
+
+
+def initial_state(year, season_name="dry", weather=None):
+    """
+    x0 for a season (Decision Log D-12).
+    Dry season: run the simple rule (paper parameters delta=33, C=3) over April of the same
+    year, starting from WARMUP_X_START, with the real weather, and return x on 1 May 00:00.
+    Other seasons: no earlier data for 2023, so the fixed fallback X0 is used.
+    """
+    from config import SEASONS, WARMUP_START, WARMUP_X_START
+    from data import load_weather_6h
+    from forecast import PerfectForecast
+    from controllers.baselines import RuleBased
+    if season_name != "dry":
+        return X0
+    w = load_weather_6h() if weather is None else weather
+    start = SEASONS[season_name][0]
+    warm = w.loc[f"{year}-{WARMUP_START} 00:00":f"{year}-{start} 00:00"].iloc[:-1]
+    tr = simulate(RuleBased(33.0, 3.0), warm, PerfectForecast(warm), x0=WARMUP_X_START)
+    return float(tr["x_next"].iloc[-1])
