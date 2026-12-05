@@ -46,7 +46,9 @@ python run_phase_a.py           # baseline check run -> results/phase_a_metrics.
 ```bash
 python run_tune_baselines.py    # step 4: grid-search the weekly schedule and simple rule on 2023
 python run_forecast_check.py    # step 5: size of the synthetic forecast errors by lead time and level
+python run_cempc_check.py       # step 6: CEMPC with perfect / typical forecasts, 2023-2025
 ```
 Forecasts: `NoisyForecast(weather, level, seed)` (src/forecast.py). level 0 = perfect, 1 = typical real
 1–2 day forecast, 2 = poor. Error sizes are in `NOISE` (Decision Log D-23). `f.w` holds the forecast
 errors w = net_true − v_hat for every step and lead (used for the robust margin m(k)).
+MPC: `src/controllers/mpc.py` — `CEMPC()` and `RobustMPC(margin)` (cvxpy, CLARABEL, D-25).
