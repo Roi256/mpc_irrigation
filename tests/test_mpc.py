@@ -34,3 +34,21 @@ def test_robust_plan_respects_margin():
     c.act(0, 32.0, None, np.full(8, -1.5))
     x = c.x.value
     assert np.all(x[1:] >= X_MIN + margin - 1e-6)
+
+
+def test_accumulated_error_matches_direct_sum():
+    from margin import accumulated_error
+    rng = np.random.default_rng(0)
+    w = rng.normal(size=(5, 8))
+    e = accumulated_error(w)
+    for k in range(1, 9):
+        direct = sum(A ** (k - 1 - i) * w[:, i] for i in range(k))
+        assert np.allclose(e[:, k - 1], direct)
+
+
+def test_margin_zero_for_perfect_forecast_and_grows_with_lead():
+    from margin import compute_margin
+    w = season(2023, "dry", W)
+    assert np.all(compute_margin(w, 0.0) == 0)
+    m = compute_margin(w, 1.0, seeds=range(3))
+    assert np.all(np.diff(m) > 0)
