@@ -35,7 +35,7 @@ def simulate(ctrl, weather, forecaster, x0=X0, horizon=HORIZON):
 def metrics(traj, x_min=X_MIN):
     """Evaluation numbers used in every results table (Decision Log D-13)."""
     x_next = traj["x_next"]
-    below = x_next < x_min - 1e-9
+    below = x_next < x_min - 1e-6          # 1e-6 mm: ignore solver round-off
     night = traj.index.hour.isin(NIGHT_BLOCKS)
     total_u = traj["u"].sum()
     return {
