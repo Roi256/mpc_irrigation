@@ -11,7 +11,8 @@ Every modelling choice is recorded in the **Decision Log** (IDs D-01, D-02, ... 
 
 * `docs/report.md` — snapshot of the project report (live doc: https://claude.ai/artifact/EQPdoAdN9XZBYm2H2uEvvv)
 * `docs/decision_log.md` — snapshot of the decision log (live doc: https://claude.ai/artifact/XK59vKPfnNfW9LPgTBsZ3e)
-* `docs/report_he.md`, `docs/decision_log_he.md` — Hebrew versions (the English files are the reference)
+* `docs/progress_meeting.md` — one-page summary for the progress meeting (live doc: https://claude.ai/artifact/WwJaCp7pNmHCQEGzXT5Qfn)
+* `docs/report_he.md`, `docs/decision_log_he.md`, `docs/progress_meeting_he.md` — Hebrew versions (the English files are the reference)
 
 The live docs are the master copies; the snapshots are refreshed when sections are finished.
 
