@@ -23,6 +23,8 @@ def simulate(ctrl, weather, forecaster, x0=X0, horizon=HORIZON):
     u = np.empty(n)
     x[0] = x0
     ctrl.reset()
+    if hasattr(ctrl, "bind_forecast"):       # rain-aware robust MPC reads forecast rain
+        ctrl.bind_forecast(forecaster)
     times = weather.index
     for k in range(n):
         v_hat = forecaster.window(k, horizon)

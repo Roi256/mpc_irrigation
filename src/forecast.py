@@ -27,6 +27,12 @@ class PerfectForecast:
 
     def __init__(self, weather):
         self.net = weather["net"].to_numpy()
+        self.rain = weather["rain"].to_numpy()
+
+    def rain_window(self, k, H):
+        """Forecast rain for steps k..k+H-1 (used by the rain-aware robust MPC)."""
+        out = self.rain[k:k + H]
+        return np.concatenate([out, np.zeros(H - len(out))]) if len(out) < H else out.copy()
 
     def window(self, k, H):
         out = self.net[k:k + H]
@@ -123,3 +129,7 @@ class NoisyForecast:
     def window(self, k, H):
         assert H <= self.H
         return self.v_hat[k, :H].copy()
+
+    def rain_window(self, k, H):
+        """Forecast rain p_hat for steps k..k+H-1 (used by the rain-aware robust MPC)."""
+        return self.p_hat[k, :H].copy()

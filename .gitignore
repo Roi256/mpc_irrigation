@@ -4,5 +4,5 @@ __pycache__/
 .venv/
 results/*.csv
 !results/.gitkeep
-!results/phase_c_summary.csv
-!results/phase_c_monthly.csv
+!results/phase_c_summary_*.csv
+!results/phase_c_monthly_*.csv

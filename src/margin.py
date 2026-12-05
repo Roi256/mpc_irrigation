@@ -33,3 +33,22 @@ def compute_margin(weather, level, seeds=CALIB_SEEDS, q=95.0, H=HORIZON):
         return np.zeros(H)
     drier = np.vstack([-accumulated_error(NoisyForecast(weather, level, s, H=H).w) for s in seeds])
     return np.clip(np.percentile(drier, q, axis=0), 0.0, None)
+
+
+def compute_margin_rain_aware(weather, level, seeds=CALIB_SEEDS, q=95.0, H=HORIZON, wet_mm=0.1):
+    """
+    (m_rain, m_dry): the same percentile, computed separately for forecasts that contain rain
+    in the horizon (any step > wet_mm) and for forecasts that do not (Decision Log D-32).
+    """
+    if level == 0:
+        return np.zeros(H), np.zeros(H)
+    rain, dry = [], []
+    for s in seeds:
+        f = NoisyForecast(weather, level, s, H=H)
+        drier = -accumulated_error(f.w)
+        rainy = (f.p_hat > wet_mm).any(axis=1)
+        rain.append(drier[rainy])
+        dry.append(drier[~rainy])
+    pick = lambda parts: (np.clip(np.percentile(np.vstack(parts), q, axis=0), 0.0, None)
+                          if sum(len(p) for p in parts) else np.zeros(H))
+    return pick(rain), pick(dry)
