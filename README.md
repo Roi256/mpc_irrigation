@@ -7,7 +7,12 @@ and Data Analytics" (IEEE Trans.), on Bet Dagan weather 2023–2025, plus two ad
 1. Forecast quality sweep (change to the disturbance v, w)
 2. Day/night cost weighting with a 4-step lifted model (change to the cost)
 
-Every modelling choice is recorded in the **Decision Log** doc (IDs D-01, D-02, ... appear in code comments).
+Every modelling choice is recorded in the **Decision Log** (IDs D-01, D-02, ... appear in code comments).
+
+* `docs/report.md` — snapshot of the project report (live doc: https://claude.ai/artifact/EQPdoAdN9XZBYm2H2uEvvv)
+* `docs/decision_log.md` — snapshot of the decision log (live doc: https://claude.ai/artifact/XK59vKPfnNfW9LPgTBsZ3e)
+
+The live docs are the master copies; the snapshots are refreshed when sections are finished.
 
 ## Setup
 ```bash
