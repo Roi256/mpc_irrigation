@@ -1,0 +1,61 @@
+Bet Dagan weather preprocessing report
+========================================
+10-min records: 157707, missing time steps: 118 (0.075%)
+  bad readings ('-') in T: 156
+  bad readings ('-') in Tmax: 158
+  bad readings ('-') in Tmin: 162
+  bad readings ('-') in RH: 166
+  bad readings ('-') in wind: 30
+  bad readings ('-') in rain: 4
+Longest temperature gap: 160 steps (26.7 h)
+Period used (local time UTC+2): 2023-01-02 to 2025-12-31
+Annual mean daily temperature range TD [°C]: 2023: 11.33, 2024: 11.04, 2025: 11.44
+
+Yearly totals [mm]:
+             rain      ET
+time_local               
+2023        465.8  1437.3
+2024        616.8  1434.5
+2025        386.2  1446.5
+
+Monthly totals [mm]:
+                        rain     ET
+time_local time_local              
+2023       1            48.8   61.7
+           2           119.0   67.3
+           3            58.6  104.7
+           4            72.3  127.4
+           5             0.0  158.5
+           6             1.6  170.3
+           7             0.0  183.6
+           8             0.0  172.6
+           9            17.1  140.2
+           10           14.7  110.5
+           11           77.3   77.2
+           12           56.4   63.4
+2024       1           243.1   62.3
+           2           124.8   72.0
+           3            36.6  104.8
+           4            27.1  134.5
+           5             6.8  158.9
+           6             0.0  175.2
+           7             0.0  184.7
+           8             0.0  170.1
+           9             7.3  137.5
+           10            0.0  104.1
+           11           24.5   71.8
+           12          146.6   58.6
+2025       1            36.3   63.2
+           2            76.9   66.2
+           3            23.0  107.3
+           4            11.6  131.6
+           5            13.5  160.1
+           6             0.0  171.0
+           7             0.0  184.4
+           8             0.0  173.7
+           9             0.0  139.3
+           10            3.2  108.2
+           11           23.9   79.6
+           12          197.8   61.8
+
+Summer (Jun-Aug) mean ET: 5.74 mm/day (typical reference ET for central Israel: ~5-6 mm/day)

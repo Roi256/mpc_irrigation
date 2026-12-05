@@ -1,0 +1,43 @@
+# MPC in Irrigation Systems — Linear MPC course project (TAU)
+
+Roi Yanai · Maya Ran Bashusha
+
+Reproduction of Shang et al., "Robust MPC of Irrigation Systems with Active Uncertainty Learning
+and Data Analytics" (IEEE Trans.), on Bet Dagan weather 2023–2025, plus two additions:
+1. Forecast quality sweep (change to the disturbance v, w)
+2. Day/night cost weighting with a 4-step lifted model (change to the cost)
+
+Every modelling choice is recorded in the **Decision Log** doc (IDs D-01, D-02, ... appear in code comments).
+
+## Setup
+```bash
+python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python src/preprocess.py        # data_raw/*.csv -> data/weather_6h.csv, weather_12h.csv, figures
+python -m pytest -q tests       # simulator checks
+python run_phase_a.py           # baseline check run -> results/phase_a_metrics.csv
+```
+
+## Layout
+| Path | What |
+| --- | --- |
+| `data_raw/` | IMS 10-min CSVs, Bet Dagan, one per year (do not edit) |
+| `data/` | preprocessed 6 h / 12 h weather + quality report |
+| `src/config.py` | all parameters (model, limits, season, split, x0) |
+| `src/preprocess.py` | cleaning, local time, Hargreaves ET |
+| `src/data.py` | load weather, cut a season |
+| `src/forecast.py` | forecast providers (`window(k, H)`); perfect now, noisy in Phase B |
+| `src/simulator.py` | closed-loop simulation + metrics |
+| `src/controllers/` | controllers (`reset()`, `act(k, x, time, v_hat)`) |
+| `tests/` | checks |
+| `results/`, `figures/` | outputs |
+
+## Interfaces (agree before splitting Phase B)
+* **Controller:** `reset()`; `act(k, x, time, v_hat) -> u` where `v_hat` is the length-H forecast of net water (rain − ET) made at step k.
+* **Forecast provider:** `window(k, H) -> np.array(H)`.
+* **Simulator:** `simulate(ctrl, weather, forecaster, x0) -> DataFrame[x, u, d, x_next]`; `metrics(traj) -> dict`.
+  The simulator clips u to [0, u_max] and always applies the *real* weather.
+
+## Workflow
+* `main` branch must always run. Work on a branch per task (`baselines`, `forecast`, `cempc`, ...), merge when tests pass.
+* Any new choice → add a row to the Decision Log before merging.
