@@ -234,19 +234,11 @@ In the almost rainless May–Oct the ranking is the paper's, with small gains: w
 
 ![Water use and safety per controller, May–Oct](../figures/phase_c_overview_dry.png)
 
-### 5.4 Fixed margin and margin percentile
+### 5.4 Fixed margin and closed-loop conservatism
 
 The approved fixed-margin robust MPC is safe but costs more water than the rain-aware one in every season: +0.8% vs. the rule over the whole year (rain-aware −0.4%), +5.4% in the rainy season (rain-aware +3.2%), −1.0% in May–Oct (rain-aware −1.5%).
 
-Both margins are set for 95% per step, yet in closed loop the violations stay at 0.2–0.3%, because the MPC re-plans every 6 h and corrects errors long before the full 48-h margin is needed. A lower percentile therefore still meets the 5% design:
-
-| Percentile of the rain-aware margin | Rainy season: vs. rule / violations | Whole year: vs. rule / violations | May–Oct: vs. rule / violations |
-| --- | --- | --- | --- |
-| 95% (used) | +3.2% / 0.21% | −0.4% / 0.17% | −1.5% / 0.30% |
-| 90% | +0.3% / 0.76% | −1.7% / 1.1% | −1.9% / 1.4% |
-| 80% | −2.0% / 2.5% | −2.7% / 5.0% | −2.2% / 5.9% |
-
-We keep 95% as agreed in the proposal and report the percentile as a tuning choice the paper's data-driven sets make automatically.
+Both margins are set for 95% per step, yet in closed loop the violations stay at 0.2–0.3%, because the MPC re-plans every 6 h and corrects errors long before the full 48-h margin is needed. The margin is therefore conservative: with the 80th percentile instead, the robust MPC would save 2.0% against the rule in the rainy season, with 2.5% of steps below the limit. We keep 95% as agreed in the proposal; like the paper, we fix the confidence level in advance rather than tune it on results.
 
 ### 5.5 Comparison with the paper
 

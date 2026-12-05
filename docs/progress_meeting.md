@@ -47,9 +47,8 @@ Water use (left) and safety (right) per controller, rainy season:
 1. **Update:** the robust MPC now uses a rain-aware margin instead of the single fixed margin in the proposal. The fixed margin applied the large rain margin also on dry days; it is kept in the report as a comparison (it uses 0.8–5.4% more water than the rain-aware one).
 2. **Update:** the comparison with the paper is made on the Israeli rainy season (Nov–Apr), whose rain matches the paper's season; the whole year is the main result and May–Oct a short extra. 2022 data was added for this.
 3. What is the deadline and the expected format of the final report?
-4. May we report the margin percentile as a tuning parameter (e.g. 80% instead of 95%), since the closed-loop violations stay far below 5%?
-5. The paper's model has no upper limit on soil water (winter peaks reach 100–165 mm). May we add a simple field-capacity cap?
-6. Is a synthetic forecast with an extra evaporation-error term acceptable in place of archived forecasts?
+4. The paper's model has no upper limit on soil water (winter peaks reach 100–165 mm). May we add a simple field-capacity cap?
+5. Is a synthetic forecast with an extra evaporation-error term acceptable in place of archived forecasts?
 
 ## Next steps
 
