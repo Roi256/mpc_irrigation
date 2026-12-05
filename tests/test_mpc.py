@@ -52,3 +52,15 @@ def test_margin_zero_for_perfect_forecast_and_grows_with_lead():
     assert np.all(compute_margin(w, 0.0) == 0)
     m = compute_margin(w, 1.0, seeds=range(3))
     assert np.all(np.diff(m) > 0)
+
+
+def test_rain_aware_margin_and_switching():
+    from margin import compute_margin_rain_aware
+    from controllers.mpc import RainAwareRobustMPC
+    w = season(2023, "year", W)
+    m_rain, m_dry = compute_margin_rain_aware(w, 1.0, seeds=range(2))
+    assert np.all(m_rain >= m_dry)
+    c = RainAwareRobustMPC(m_rain, m_dry)
+    fc = NoisyForecast(w, 1.0, 0)
+    tr = simulate(c, w, fc, x0=40.0)
+    assert 0 < c.n_rainy < len(w)                    # both margins were used

@@ -1,0 +1,20 @@
+{
+  "rule": {
+    "delta": 32.75,
+    "C": 2.5
+  },
+  "weekly": {
+    "a": 0.025,
+    "b": 3.3
+  },
+  "edge_pick (paper criterion only)": {
+    "rule": {
+      "delta": 32.5,
+      "C": 2.25
+    },
+    "weekly": {
+      "a": 0.03,
+      "b": 3.2
+    }
+  }
+}

@@ -10,12 +10,15 @@ import pandas as pd
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from config import FIG, RESULTS, CALIB_YEAR
+from config import DEFAULT_SEASON, FIG, RESULTS, CALIB_YEAR
 from data import load_weather_6h, season
 from forecast import NoisyForecast
 
+SEASON = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_SEASON
+SFX = f"_{SEASON}"
+SEASON_TXT = {"year": "whole year", "dry": "May–Oct"}[SEASON]
 W = load_weather_6h()
-w = season(CALIB_YEAR, "dry", W)
+w = season(CALIB_YEAR, SEASON, W)
 lead = 6 * np.arange(1, 9)
 levels = [0.5, 1.0, 2.0]
 colors = ["#9ecae1", "#3182bd", "#08306b"]          # one hue, light -> dark = level
@@ -40,7 +43,7 @@ axes[0].set_xlabel("Lead time [h]")
 axes[0].axhline(12, color="#888888", ls="--", lw=1)
 axes[0].text(6, 12.6, "real ET forecasts 1 day ahead: 0.7 mm/day ≈ 12 % of summer ET", fontsize=9, color="#555555")
 axes[0].set_ylabel("Evapotranspiration forecast error [% RMSE]")
-axes[0].set_title(f"Evapotranspiration forecast error, May–Oct {CALIB_YEAR}")
+axes[0].set_title(f"Evapotranspiration forecast error, {SEASON_TXT} {CALIB_YEAR}")
 axes[0].legend(frameon=False)
 axes[1].axhline(0, color="#888888", lw=0.8)
 axes[1].set_xlabel("Lead time [h]")
@@ -52,7 +55,7 @@ for a in axes:
     for s in ["top", "right"]:
         a.spines[s].set_visible(False)
 fig.tight_layout()
-fig.savefig(FIG / "forecast_errors.png", dpi=150)
+fig.savefig(FIG / f"forecast_errors{SFX}.png", dpi=150)
 df = pd.DataFrame(rows)
-df.to_csv(RESULTS / "forecast_errors.csv", index=False, float_format="%.3f")
+df.to_csv(RESULTS / f"forecast_errors{SFX}.csv", index=False, float_format="%.3f")
 print(df.round(2).pivot(index="lead_h", columns="level", values="acc_drier_p95_mm"))

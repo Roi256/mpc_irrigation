@@ -49,19 +49,25 @@ python run_phase_a.py           # baseline check run -> results/phase_a_metrics.
 * `main` branch must always run. Work on a branch per task (`baselines`, `forecast`, `cempc`, ...), merge when tests pass.
 * Any new choice → add a row to the Decision Log before merging.
 
+## Seasons
+The **main season is the whole year** (`year`, D-11); May–Oct (`dry`, the paper's season) is a secondary comparison.
+Every run script takes the season as its argument (default `year`); outputs end in `_year` / `_dry`.
+
 ## Phase B
 ```bash
-python run_tune_baselines.py    # step 4: grid-search the weekly schedule and simple rule on 2023
-python run_forecast_check.py    # step 5: size of the synthetic forecast errors by lead time and level
+python run_tune_baselines.py year   # step 4: grid-search the weekly schedule and simple rule on 2023
+python run_forecast_check.py year   # step 5: size of the synthetic forecast errors by lead time and level
 python run_cempc_check.py       # step 6: CEMPC with perfect / typical forecasts, 2023-2025
-python run_rmpc_check.py        # step 7: margin m_k from 2023, robust MPC vs CEMPC on 2024-2025
+python run_rmpc_check.py year       # step 7: margin m_k from 2023, robust MPC vs CEMPC on 2024-2025
 ```
 
 ## Phase C (reproduction results)
 ```bash
-python run_phase_c.py           # all four controllers, 2023-2025, tables + figures
+python run_phase_c.py year          # all controllers, 2023-2025, tables + figures
+python run_phase_c.py dry           # same on May-Oct (comparison with the paper's season)
 ```
-`results/phase_c_summary.csv` (test-year means vs the paper) and `results/phase_c_monthly.csv` are kept in Git.
+`results/phase_c_summary_{year,dry}.csv` (test-year means vs the paper) and `results/phase_c_monthly_{year,dry}.csv` are kept in Git.
+Controllers in Phase C: weekly schedule, simple rule, robust MPC (fixed margin, D-06), robust MPC rain-aware (D-32), CEMPC.
 
 Forecasts: `NoisyForecast(weather, level, seed)` (src/forecast.py). level 0 = perfect, 1 = typical real
 1–2 day forecast, 2 = poor. Error sizes are in `NOISE` (Decision Log D-23). `f.w` holds the forecast

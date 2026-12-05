@@ -29,7 +29,7 @@ SEASONS = {             # (start month-day, end month-day inclusive)          D-
     "dry": ("05-01", "10-31"),     # paper's season (May-Oct)
     "year": ("01-02", "12-31"),    # whole year (2023 data start on 2 Jan)
 }
-DEFAULT_SEASON = "dry"
+DEFAULT_SEASON = "year"      # main season since 5 Dec 2026 (D-11); "dry" = paper comparison
 
 # ---- day/night (Addition 2): local hour where each 6-h block starts      D-14
 DAY_BLOCKS = (6, 12)     # 06-12, 12-18
@@ -38,5 +38,10 @@ NIGHT_BLOCKS = (18, 0)   # 18-24, 00-06
 STEPS_PER_DAY = 24 // DT_HOURS
 
 # ---- tuned baselines (Phase B step 4, run_tune_baselines.py, May-Oct 2023)     D-22
-RULE_TUNED = {"delta": 32.75, "C": 2.75}      # simple rule: water C if x <= delta
-WEEKLY_TUNED = {"a": 0.045, "b": 3.9}         # weekly: u = max(b - a*x_week_start, 0)
+# per season; "year" filled by run_tune_baselines.py year
+TUNED = {
+    "dry": {"rule": {"delta": 32.75, "C": 2.75}, "weekly": {"a": 0.045, "b": 3.9}},
+    "year": {"rule": {"delta": 32.75, "C": 2.5}, "weekly": {"a": 0.025, "b": 3.3}},
+}
+RULE_TUNED = TUNED["dry"]["rule"]        # kept for older scripts (May-Oct)
+WEEKLY_TUNED = TUNED["dry"]["weekly"]
