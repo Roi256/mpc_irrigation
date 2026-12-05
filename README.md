@@ -3,7 +3,7 @@
 Roi Yanai · Maya Ran Bashusha
 
 Reproduction of Shang et al., "Robust MPC of Irrigation Systems with Active Uncertainty Learning
-and Data Analytics" (IEEE Trans.), on Bet Dagan weather 2023–2025, plus two additions:
+and Data Analytics" (IEEE Trans.), on Bet Dagan weather 2022–2025, plus two additions:
 1. Forecast quality sweep (change to the disturbance v, w)
 2. Day/night cost weighting with a 4-step lifted model (change to the cost)
 
@@ -28,7 +28,7 @@ python run_phase_a.py           # baseline check run -> results/phase_a_metrics.
 ## Layout
 | Path | What |
 | --- | --- |
-| `data_raw/` | IMS 10-min CSVs, Bet Dagan, one per year (do not edit) |
+| `data_raw/` | IMS 10-min CSVs, Bet Dagan, one per year 2022–2025 (do not edit) |
 | `data/` | preprocessed 6 h / 12 h weather + quality report |
 | `src/config.py` | all parameters (model, limits, season, split, x0) |
 | `src/preprocess.py` | cleaning, local time, Hargreaves ET |
@@ -50,8 +50,12 @@ python run_phase_a.py           # baseline check run -> results/phase_a_metrics.
 * Any new choice → add a row to the Decision Log before merging.
 
 ## Seasons
-The **main season is the whole year** (`year`, D-11); May–Oct (`dry`, the paper's season) is a secondary comparison.
-Every run script takes the season as its argument (default `year`); outputs end in `_year` / `_dry`.
+Three seasons (D-11), each labelled by the year it ends in; tuning on 2023, testing on 2024–2025:
+* `year` – the whole year (**main result**)
+* `wet` – the Israeli rainy season, 1 Nov – 30 Apr (comparison with the paper, whose rainy May–Oct season has similar rain)
+* `dry` – May–Oct, the paper's months (short extra comparison)
+
+Every run script takes the season as its argument (default `year`); outputs end in `_year` / `_wet` / `_dry`.
 
 ## Phase B
 ```bash
@@ -64,10 +68,12 @@ python run_rmpc_check.py year       # step 7: margin m_k from 2023, robust MPC v
 ## Phase C (reproduction results)
 ```bash
 python run_phase_c.py year          # all controllers, 2023-2025, tables + figures
-python run_phase_c.py dry           # same on May-Oct (comparison with the paper's season)
+python run_phase_c.py wet           # rainy season (comparison with the paper)
+python run_phase_c.py dry           # May-Oct
+python run_margin_percentile.py wet # robust margin at the 95th/90th/80th percentile
 ```
 `results/phase_c_summary_{year,dry}.csv` (test-year means vs the paper) and `results/phase_c_monthly_{year,dry}.csv` are kept in Git.
-Controllers in Phase C: weekly schedule, simple rule, robust MPC (fixed margin, D-06), robust MPC rain-aware (D-32), CEMPC.
+Controllers in Phase C: weekly schedule, simple rule, robust MPC (rain-aware margin, D-32), CEMPC; the approved fixed-margin robust MPC (D-06) is run as a comparison (`rmpc_fixed`).
 
 Forecasts: `NoisyForecast(weather, level, seed)` (src/forecast.py). level 0 = perfect, 1 = typical real
 1–2 day forecast, 2 = poor. Error sizes are in `NOISE` (Decision Log D-23). `f.w` holds the forecast

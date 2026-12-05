@@ -50,7 +50,8 @@ def test_initial_state_from_warmup():
     for y in (2023, 2024, 2025):
         x0 = initial_state(y, "dry")
         assert 30.0 <= x0 <= 40.0
-    assert initial_state(2023, "year") == X0
+    for name in ("year", "wet"):                 # warm-up over the 30 days before the start
+        assert initial_state(2024, name) >= 30.0
 
 
 if __name__ == "__main__":

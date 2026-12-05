@@ -16,7 +16,7 @@ from forecast import NoisyForecast
 
 SEASON = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_SEASON
 SFX = f"_{SEASON}"
-SEASON_TXT = {"year": "whole year", "dry": "May–Oct"}[SEASON]
+SEASON_TXT = {"year": "whole year", "wet": "rainy season (Nov–Apr)", "dry": "May–Oct"}[SEASON]
 W = load_weather_6h()
 w = season(CALIB_YEAR, SEASON, W)
 lead = 6 * np.arange(1, 9)

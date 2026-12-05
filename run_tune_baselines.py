@@ -22,7 +22,7 @@ from tuning import grid, best_safe, RULE_GRID, WEEKLY_GRID, make_rule, make_week
 
 SEASON = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_SEASON   # "year" (main) or "dry" (May-Oct)
 SFX = f"_{SEASON}"
-SEASON_TXT = {"year": "whole year", "dry": "May–Oct"}[SEASON]
+SEASON_TXT = {"year": "whole year", "wet": "rainy season (Nov–Apr)", "dry": "May–Oct"}[SEASON]
 RESULTS.mkdir(exist_ok=True)
 W = load_weather_6h()
 w_cal = season(CALIB_YEAR, SEASON, W)

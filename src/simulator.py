@@ -60,21 +60,20 @@ def water_balance_error(traj, x0):
     return abs(x_end - traj["x_next"].iloc[-1])
 
 
-def initial_state(year, season_name="dry", weather=None):
+def initial_state(year, season_name="year", weather=None):
     """
-    x0 for a season (Decision Log D-12).
-    Dry season: run the simple rule (paper parameters delta=33, C=3) over April of the same
-    year, starting from WARMUP_X_START, with the real weather, and return x on 1 May 00:00.
-    Other seasons: no earlier data for 2023, so the fixed fallback X0 is used.
+    x0 for a season (Decision Log D-12): run the simple rule (paper parameters delta=33, C=3)
+    over the WARMUP_DAYS before the season starts, from WARMUP_X_START, with the real weather,
+    and return x at the season start. Falls back to X0 if there is no weather before the start.
     """
-    from config import SEASONS, WARMUP_START, WARMUP_X_START
-    from data import load_weather_6h
+    from config import WARMUP_DAYS, WARMUP_X_START
+    from data import load_weather_6h, season_bounds
     from forecast import PerfectForecast
     from controllers.baselines import RuleBased
-    if season_name != "dry":
-        return X0
     w = load_weather_6h() if weather is None else weather
-    start = SEASONS[season_name][0]
-    warm = w.loc[f"{year}-{WARMUP_START} 00:00":f"{year}-{start} 00:00"].iloc[:-1]
+    t0, _ = season_bounds(year, season_name)
+    warm = w.loc[t0 - pd.Timedelta(days=WARMUP_DAYS):t0].iloc[:-1]
+    if len(warm) < WARMUP_DAYS * 4:
+        return X0
     tr = simulate(RuleBased(33.0, 3.0), warm, PerfectForecast(warm), x0=WARMUP_X_START)
     return float(tr["x_next"].iloc[-1])

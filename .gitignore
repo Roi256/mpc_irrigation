@@ -6,3 +6,4 @@ results/*.csv
 !results/.gitkeep
 !results/phase_c_summary_*.csv
 !results/phase_c_monthly_*.csv
+!results/margin_percentile_*.csv

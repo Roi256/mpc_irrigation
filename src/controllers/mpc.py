@@ -72,8 +72,9 @@ def CEMPC(**kw):
 
 
 def RobustMPC(margin, **kw):
-    """Safety-margin robust MPC (Decision Log D-06): x_k >= 30 + m_k."""
-    return MPC(margin=margin, name="rmpc", **kw)
+    """Fixed safety-margin robust MPC (approved version, D-06): x_k >= 30 + m_k.
+    Since D-32 it is reported only as a comparison; the main robust MPC is RainAwareRobustMPC."""
+    return MPC(margin=margin, name="rmpc_fixed", **kw)
 
 
 class RainAwareRobustMPC(MPC):
@@ -82,10 +83,10 @@ class RainAwareRobustMPC(MPC):
     m_rain if the 48-h forecast contains rain (any step > 0.1 mm), else m_dry.
     Same idea as the paper's conditional uncertainty set for rain, in margin form.
     """
-    name = "rmpc_rain"
+    name = "rmpc"          # the project's robust MPC (controller 4) since D-32
 
     def __init__(self, m_rain, m_dry, **kw):
-        super().__init__(margin=m_dry, name="rmpc_rain", **kw)
+        super().__init__(margin=m_dry, name="rmpc", **kw)
         self.m_rain, self.m_dry = np.asarray(m_rain, float), np.asarray(m_dry, float)
         self.fc = None
         self.n_rainy = 0
