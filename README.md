@@ -41,3 +41,8 @@ python run_phase_a.py           # baseline check run -> results/phase_a_metrics.
 ## Workflow
 * `main` branch must always run. Work on a branch per task (`baselines`, `forecast`, `cempc`, ...), merge when tests pass.
 * Any new choice → add a row to the Decision Log before merging.
+
+## Phase B
+```bash
+python run_tune_baselines.py    # step 4: grid-search the weekly schedule and simple rule on 2023
+```

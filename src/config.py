@@ -36,3 +36,7 @@ DAY_BLOCKS = (6, 12)     # 06-12, 12-18
 NIGHT_BLOCKS = (18, 0)   # 18-24, 00-06
 
 STEPS_PER_DAY = 24 // DT_HOURS
+
+# ---- tuned baselines (Phase B step 4, run_tune_baselines.py, May-Oct 2023)     D-22
+RULE_TUNED = {"delta": 32.75, "C": 2.75}      # simple rule: water C if x <= delta
+WEEKLY_TUNED = {"a": 0.045, "b": 3.9}         # weekly: u = max(b - a*x_week_start, 0)
