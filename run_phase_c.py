@@ -26,15 +26,15 @@ from controllers.mpc import CEMPC, RobustMPC, RainAwareRobustMPC
 LEVEL = 1.0
 N_SEEDS = 5
 YEARS = (CALIB_YEAR, *TEST_YEARS)
-ORDER = ["weekly", "rule", "rmpc", "rmpc_rain", "cempc"]
-LABEL = {"weekly": "Weekly schedule", "rule": "Simple rule", "rmpc": "Robust MPC", "rmpc_rain": "Robust MPC, rain-aware", "cempc": "CEMPC",
+ORDER = ["weekly", "rule", "rmpc", "cempc"]       # the four controllers (rmpc = rain-aware, D-32)
+LABEL = {"weekly": "Weekly schedule", "rule": "Simple rule", "rmpc": "Robust MPC", "rmpc_fixed": "Robust MPC, fixed margin", "cempc": "CEMPC",
          "cempc_perfect": "CEMPC, perfect forecast", "best": "Best possible (perfect knowledge)"}
-COLOR = {"weekly": "#9e9e9e", "rule": "#636363", "rmpc": "#3182bd", "rmpc_rain": "#08519c", "cempc": "#e6550d"}
+COLOR = {"weekly": "#9e9e9e", "rule": "#636363", "rmpc": "#3182bd", "rmpc_fixed": "#9ecae1", "cempc": "#e6550d"}
 PAPER = {"weekly": (1403.00, 0.0), "rule": (882.00, 0.0), "cempc": (840.42, 15.0), "rmpc": (856.28, 0.0)}
 
 SEASON = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_SEASON   # "year" (main) or "dry" (May-Oct)
 SFX = f"_{SEASON}"
-SEASON_TXT = {"year": "whole year", "dry": "May–Oct"}[SEASON]
+SEASON_TXT = {"year": "whole year", "wet": "rainy season (Nov–Apr)", "dry": "May–Oct"}[SEASON]
 W = load_weather_6h()
 margin = compute_margin(season(CALIB_YEAR, SEASON, W), LEVEL)
 m_rain, m_dry = compute_margin_rain_aware(season(CALIB_YEAR, SEASON, W), LEVEL)
@@ -64,8 +64,8 @@ for year in YEARS:
     for s in range(N_SEEDS):
         seed = TEST_SEED_OFFSET + s
         fc = NoisyForecast(w, LEVEL, seed)
-        for name, ctrl in [("cempc", CEMPC()), ("rmpc", RobustMPC(margin)),
-                           ("rmpc_rain", RainAwareRobustMPC(m_rain, m_dry))]:
+        for name, ctrl in [("cempc", CEMPC()), ("rmpc", RainAwareRobustMPC(m_rain, m_dry)),
+                           ("rmpc_fixed", RobustMPC(margin))]:
             tr = simulate(ctrl, w, fc, x0=x0)
             if s == 0:
                 trajs[(year, name)] = tr
@@ -87,7 +87,7 @@ test["vs_rule_pct"] = 100 * (test["water_mm"] / rule_w - 1)
 test["paper_water_mm"] = [PAPER.get(c, (np.nan,))[0] for c in test.index]
 test["paper_viol_pct"] = [PAPER.get(c, (np.nan, np.nan))[1] for c in test.index]
 test["paper_vs_rule_pct"] = 100 * (test["paper_water_mm"] / PAPER["rule"][0] - 1)
-test = test.loc[["weekly", "rule", "rmpc", "rmpc_rain", "cempc", "cempc_perfect", "best"]]
+test = test.loc[["weekly", "rule", "rmpc", "cempc", "rmpc_fixed", "cempc_perfect", "best"]]
 test.to_csv(RESULTS / f"phase_c_summary{SFX}.csv", float_format="%.2f")
 pd.set_option("display.width", 220)
 print("Test years 2024-2025 (mean; MPCs also over 5 seeds):")
@@ -104,7 +104,7 @@ safety_ok = (t.loc["cempc", "viol_pct"] > 5 and t.loc["rmpc", "viol_pct"] < 1
 order = " < ".join(t.loc[ORDER, "water_mm"].sort_values().index)
 print(f"\nWater order: {order}  (paper: cempc < rmpc < rule < weekly) -> {'same' if water_ok else 'DIFFERENT'}")
 print(f"Safety pattern (only CEMPC violates): {'same' if safety_ok else 'DIFFERENT'}")
-print(f"Rain-aware robust MPC vs rule: {t.loc['rmpc_rain', 'vs_rule_pct']:+.2f}% water, {t.loc['rmpc_rain', 'viol_pct']:.2f}% violations")
+print(f"Fixed-margin robust MPC (comparison) vs rule: {t.loc['rmpc_fixed', 'vs_rule_pct']:+.2f}% water, {t.loc['rmpc_fixed', 'viol_pct']:.2f}% violations")
 
 
 # ---- monthly water (like the paper's Table I), test-year mean
@@ -123,7 +123,7 @@ print("\nMonthly water, test-year mean (seed 100 for MPCs):")
 print(mon.round(1).to_string())
 
 # ---- figure 1: water and violations per controller (test years)
-fig, axes = plt.subplots(1, 2, figsize=(12, 4.3), sharey=True)
+fig, axes = plt.subplots(1, 2, figsize=(12, 3.8), sharey=True)
 lo = 50 * np.floor(0.96 * t.loc["best", "water_mm"] / 50)
 hi = 50 * np.ceil(1.07 * t.loc[ORDER, "water_mm"].max() / 50)
 y = np.arange(len(ORDER))[::-1]
@@ -151,7 +151,7 @@ fig.tight_layout()
 fig.savefig(FIG / f"phase_c_overview{SFX}.png", dpi=150)
 
 # ---- figure 2: soil water over the 2024 season, one small panel per controller (paper Fig. 5)
-fig, axes = plt.subplots(len(ORDER), 1, figsize=(11, 9), sharex=True, sharey=True)
+fig, axes = plt.subplots(len(ORDER), 1, figsize=(11, 7.5), sharex=True, sharey=True)
 for a, c in zip(axes, ORDER):
     tr = trajs[(2024, c)]
     a.plot(tr.index, tr["x_next"], color=COLOR[c], lw=0.7)
@@ -169,7 +169,7 @@ fig.savefig(FIG / f"phase_c_soil_2024{SFX}.png", dpi=150)
 fig, ax = plt.subplots(figsize=(12, 3.8))
 months = list(mon.columns[:-1])
 xm = np.arange(len(months))
-wbar = 0.16
+wbar = 0.2
 for j, c in enumerate(ORDER):
     ax.bar(xm + (j - (len(ORDER) - 1) / 2) * wbar, mon.loc[c, months], width=wbar - 0.02, color=COLOR[c], label=LABEL[c])
 ax.set_xticks(xm)

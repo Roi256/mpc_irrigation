@@ -11,7 +11,14 @@ def load_weather_6h():
 def season(year, name=DEFAULT_SEASON, weather=None):
     """Weather rows of one season. Columns used later: rain [mm], ET [mm], net = rain - ET, T [°C]."""
     w = load_weather_6h() if weather is None else weather
-    start, end = SEASONS[name]
-    s = w.loc[f"{year}-{start} 00:00":f"{year}-{end} 18:00"].copy()
+    t0, t1 = season_bounds(year, name)
+    s = w.loc[t0:t1].copy()
     assert len(s) > 0, f"no data for {year} {name}"
     return s
+
+
+def season_bounds(year, name=DEFAULT_SEASON):
+    """(first, last) 6-h step of a season. Seasons that cross New Year start in year-1."""
+    start, end = SEASONS[name]
+    y0 = year - 1 if start > end else year
+    return pd.Timestamp(f"{y0}-{start} 00:00"), pd.Timestamp(f"{year}-{end} 18:00")

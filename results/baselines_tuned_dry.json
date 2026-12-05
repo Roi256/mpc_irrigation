@@ -9,7 +9,7 @@
   },
   "edge_pick (paper criterion only)": {
     "rule": {
-      "delta": 32.25,
+      "delta": 32.75,
       "C": 2.25
     },
     "weekly": {

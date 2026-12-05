@@ -21,7 +21,7 @@ from controllers.mpc import CEMPC, RobustMPC, RainAwareRobustMPC
 LEVEL = 1.0
 SEASON = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_SEASON   # "year" (main) or "dry" (May-Oct)
 SFX = f"_{SEASON}"
-SEASON_TXT = {"year": "whole year", "dry": "May–Oct"}[SEASON]
+SEASON_TXT = {"year": "whole year", "wet": "rainy season (Nov–Apr)", "dry": "May–Oct"}[SEASON]
 W = load_weather_6h()
 m = compute_margin(season(CALIB_YEAR, SEASON, W), LEVEL)
 m_rain, m_dry = compute_margin_rain_aware(season(CALIB_YEAR, SEASON, W), LEVEL)
@@ -37,8 +37,8 @@ for year in TEST_YEARS:
     x0 = initial_state(year, SEASON, W)
     for s in range(5):
         seed = TEST_SEED_OFFSET + s
-        for name, make in [("cempc", CEMPC), ("rmpc", lambda: RobustMPC(m)),
-                           ("rmpc_rain", lambda: RainAwareRobustMPC(m_rain, m_dry))]:
+        for name, make in [("cempc", CEMPC), ("rmpc", lambda: RainAwareRobustMPC(m_rain, m_dry)),
+                           ("rmpc_fixed", lambda: RobustMPC(m))]:
             c = make()
             tr = simulate(c, w, NoisyForecast(w, LEVEL, seed), x0=x0)
             rows.append({"year": year, "controller": name, "seed": seed, "fallbacks": c.n_fallback,
@@ -52,25 +52,33 @@ print(df.groupby(["year", "controller"])[["water_mm", "viol_pct", "viol_steps", 
 
 fig, axes = plt.subplots(1, 2, figsize=(12, 4), gridspec_kw={"width_ratios": [1, 2]})
 lead = 6 * np.arange(1, 9)
-axes[0].bar(lead - 1.6, m, width=1.5, color="#3182bd", label="fixed")
-axes[0].bar(lead, m_rain, width=1.5, color="#08519c", label="rain-aware: rain in forecast")
-axes[0].bar(lead + 1.6, m_dry, width=1.5, color="#9ecae1", label="rain-aware: no rain")
+axes[0].bar(lead - 1.6, m_rain, width=1.5, color="#08519c", label="rain-aware: rain in forecast")
+axes[0].bar(lead, m_dry, width=1.5, color="#6baed6", label="rain-aware: no rain")
+axes[0].bar(lead + 1.6, m, width=1.5, color="#d9d9d9", label="fixed (comparison)")
 axes[0].legend(frameon=False, fontsize=8, loc="upper left")
 axes[0].set_xticks(6 * np.arange(1, 9))
 axes[0].set_xlabel("Steps ahead in the plan [h]")
 axes[0].set_ylabel("Margin m_k [mm]")
-axes[0].set_title(f"Safety margin from {CALIB_YEAR} forecasts ({SEASON_TXT}, level 1)")
-sl = slice("2024-07-08", "2024-07-14")
+axes[0].set_title(f"Margins from {CALIB_YEAR} forecasts (level 1)")
+if SEASON == "wet":            # a week with moderate rain (closest to 15 mm) in the 2024 test season
+    w24 = season(2024, SEASON, W)
+    weekly_rain = w24["rain"].rolling(28).sum()
+    end = (weekly_rain - 15).abs().idxmin()
+    sl = slice(end - pd.Timedelta(days=7), end)
+    WEEK_TXT = f"One week with rain, {end:%b %Y}"
+else:
+    sl = slice("2024-07-08", "2024-07-14")
+    WEEK_TXT = "One week, July 2024"
 ymax = 30.0
-for name, col, lab in [("cempc", "#e6550d", "CEMPC"), ("rmpc", "#3182bd", "Robust MPC (fixed margin)"),
-                       ("rmpc_rain", "#08519c", "Robust MPC, rain-aware")]:
+for name, col, lab in [("cempc", "#e6550d", "CEMPC"), ("rmpc", "#3182bd", "Robust MPC (rain-aware)"),
+                       ("rmpc_fixed", "#9ecae1", "Robust MPC, fixed margin")]:
     tr = keep[(2024, name)].loc[sl]
     axes[1].step(tr.index, tr["x_next"], where="post", color=col, lw=1.6, label=lab)
     ymax = max(ymax, tr["x_next"].max())
 axes[1].axhline(X_MIN, color="k", ls="--", lw=0.8)
 axes[1].set_ylim(29, np.ceil(ymax + 0.5))
 axes[1].set_ylabel("Soil water x [mm]")
-axes[1].set_title("One week, July 2024, typical forecast (level 1)")
+axes[1].set_title(f"{WEEK_TXT}, typical forecast (level 1)")
 axes[1].legend(frameon=False, loc="upper right", fontsize=8)
 for a in axes:
     for s_ in ["top", "right"]:
