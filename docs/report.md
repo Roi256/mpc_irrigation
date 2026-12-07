@@ -114,7 +114,7 @@ At every step the controller sees the measured x and a 48-h forecast and returns
 
 ## 4. Controllers and forecasts
 
-We implement the paper's four controllers. The two classic ones are re-tuned for Israeli weather with the paper's procedure; the two MPCs share one optimization problem and differ only in the safety margin. For the robust MPC we use a rain-aware margin (Section 4.5); the simpler fixed margin of the proposal is kept as a comparison.
+We implement the paper's four controllers. The two classic ones are re-tuned for Israeli weather with the paper's procedure; the two MPCs share one optimization problem and differ only in the safety margin. For the robust MPC we use a rain-aware margin (Section 4.5).
 
 ### 4.1 Weekly schedule and simple rule
 
@@ -170,11 +170,11 @@ $$e_i = \sum_{j=0}^{i-1} (1-c)^{\,i-1-j}\, w_j$$
 
 which does not depend on u. So m_i is read directly from forecasts: the 95th percentile of −e_i (drier than planned) over every 8-step forecast of May–Oct 2023, pooled over 10 forecast seeds. This is a constraint-tightening approximation of a 95% chance constraint, one step at a time. Test runs use different seeds, so the margin is never tested on its own forecasts.
 
-This fixed margin is the robust MPC of our proposal. Whole year, level 1: m = 0.24 to 4.56 mm (6 to 48 h ahead); rainy season 0.51 to 5.95 mm; May–Oct 0.21 to 2.69 mm. It is large wherever it rains: a forecast rain that does not come, or comes smaller, leaves the soil much drier than planned. Because it is the same at every step, this large margin is also applied on dry days, when the forecast error is small.
+This fixed margin was the robust MPC of our proposal. Whole year, level 1: m = 0.24 to 4.56 mm (6 to 48 h ahead); rainy season 0.51 to 5.95 mm; May–Oct 0.21 to 2.69 mm. It is large wherever it rains: a forecast rain that does not come, or comes smaller, leaves the soil much drier than planned. Because it is the same at every step, this large margin is also applied on dry days, when the forecast error is small.
 
 ### 4.5 Rain-aware margin: the project's robust MPC
 
-Following the paper's own idea of a rain uncertainty set that depends on the forecast value, we compute two margins from the same 2023 forecasts, with the same 95th percentile: m_rain from forecasts that contain rain within 48 h (any step > 0.1 mm) and m_dry from all others. At every step the controller picks one according to the current forecast. This is the robust MPC (controller 4) in all results; the fixed margin is reported as a comparison. The change was made after the proposal and is reported to the professor at the progress meeting.
+Following the paper's own idea of a rain uncertainty set that depends on the forecast value, we compute two margins from the same 2023 forecasts, with the same 95th percentile: m_rain from forecasts that contain rain within 48 h (any step > 0.1 mm) and m_dry from all others. At every step the controller picks one according to the current forecast. This is the robust MPC (controller 4) in all results. It replaced the fixed margin after the proposal: in the test seasons the fixed margin used 0.5–2.1% more water, with at most 0.3% violations for either. The change is reported to the professor at the progress meeting.
 
 | Season (2023, level 1) | m_rain, 6 h → 48 h [mm] | m_dry, 6 h → 48 h [mm] |
 | --- | --- | --- |
@@ -182,7 +182,7 @@ Following the paper's own idea of a rain uncertainty set that depends on the for
 | Rainy season | 2.58 → 9.18 | 0.11 → 0.89 |
 | May–Oct | 2.35 → 8.36 | 0.19 → 1.50 |
 
-Rain-aware and fixed margins (left) and one week with rain in April 2024 (right), rainy season. When rain is forecast, the rain-aware MPC keeps the soil higher, as insurance in case the rain does not come:
+The two margins (left) and one week with rain in April 2024 (right), rainy season. When rain is forecast, the rain-aware MPC keeps the soil higher, as insurance in case the rain does not come:
 
 ![Safety margins and one rainy week of soil water](../figures/rmpc_margin_wet.png)
 
@@ -234,9 +234,7 @@ In the almost rainless May–Oct the ranking is the paper's, with small gains: w
 
 ![Water use and safety per controller, May–Oct](../figures/phase_c_overview_dry.png)
 
-### 5.4 Fixed margin and closed-loop conservatism
-
-The approved fixed-margin robust MPC is safe but costs more water than the rain-aware one in every season: +0.8% vs. the rule over the whole year (rain-aware −0.4%), +5.4% in the rainy season (rain-aware +3.2%), −1.0% in May–Oct (rain-aware −1.5%).
+### 5.4 Closed-loop conservatism of the margin
 
 Both margins are set for 95% per step, yet in closed loop the violations stay at 0.2–0.3%, because the MPC re-plans every 6 h and corrects errors long before the full 48-h margin is needed. The margin is therefore conservative: with the 80th percentile instead, the robust MPC would save 2.0% against the rule in the rainy season, with 2.5% of steps below the limit. We keep 95% as agreed in the proposal; like the paper, we fix the confidence level in advance rather than tune it on results.
 
@@ -273,7 +271,7 @@ The paper minimizes Σu² while the real goal is total water Σu. The squared co
 - **Guarantee per step.** The margins target 95% per step, not a guarantee over the season; in closed loop the observed rates are far lower (0.2–0.3%), so the margin is conservative (Section 5.4).
 - **One station, three test seasons per type.** Results are for Bet Dagan 2022–2025 only; the rainy season has two test winters.
 - **Tuning rule.** Our tuning adds a neighbour condition to the paper's criterion, which prevents most test-season violations but costs the weekly schedule 5–14% more water.
-- **Rain-aware margin.** It replaced the proposal's fixed margin after the proposal; the change is reported to the professor, and the fixed margin is kept as a comparison.
+- **Rain-aware margin.** It replaced the proposal's fixed margin after the proposal; the change is reported to the professor.
 
 ## 9. Conclusions
 

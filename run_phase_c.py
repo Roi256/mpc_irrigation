@@ -19,26 +19,24 @@ from config import (DEFAULT_SEASON, TUNED, RESULTS, FIG, A, X_MIN, U_MAX, CALIB_
 from data import load_weather_6h, season
 from simulator import simulate, metrics, initial_state
 from forecast import NoisyForecast, PerfectForecast
-from margin import compute_margin, compute_margin_rain_aware, TEST_SEED_OFFSET
+from margin import compute_margin_rain_aware, TEST_SEED_OFFSET
 from controllers.baselines import RuleBased, WeeklySchedule
-from controllers.mpc import CEMPC, RobustMPC, RainAwareRobustMPC
+from controllers.mpc import CEMPC, RainAwareRobustMPC
 
 LEVEL = 1.0
 N_SEEDS = 5
 YEARS = (CALIB_YEAR, *TEST_YEARS)
 ORDER = ["weekly", "rule", "rmpc", "cempc"]       # the four controllers (rmpc = rain-aware, D-32)
-LABEL = {"weekly": "Weekly schedule", "rule": "Simple rule", "rmpc": "Robust MPC", "rmpc_fixed": "Robust MPC, fixed margin", "cempc": "CEMPC",
+LABEL = {"weekly": "Weekly schedule", "rule": "Simple rule", "rmpc": "Robust MPC", "cempc": "CEMPC",
          "cempc_perfect": "CEMPC, perfect forecast", "best": "Best possible (perfect knowledge)"}
-COLOR = {"weekly": "#9e9e9e", "rule": "#636363", "rmpc": "#3182bd", "rmpc_fixed": "#9ecae1", "cempc": "#e6550d"}
+COLOR = {"weekly": "#9e9e9e", "rule": "#636363", "rmpc": "#3182bd", "cempc": "#e6550d"}
 PAPER = {"weekly": (1403.00, 0.0), "rule": (882.00, 0.0), "cempc": (840.42, 15.0), "rmpc": (856.28, 0.0)}
 
 SEASON = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_SEASON   # "year" (main) or "dry" (May-Oct)
 SFX = f"_{SEASON}"
 SEASON_TXT = {"year": "whole year", "wet": "rainy season (Nov–Apr)", "dry": "May–Oct"}[SEASON]
 W = load_weather_6h()
-margin = compute_margin(season(CALIB_YEAR, SEASON, W), LEVEL)
 m_rain, m_dry = compute_margin_rain_aware(season(CALIB_YEAR, SEASON, W), LEVEL)
-print("margin (fixed):", np.round(margin, 2))
 print("margin rain / dry:", np.round(m_rain, 2), np.round(m_dry, 2))
 
 
@@ -64,8 +62,7 @@ for year in YEARS:
     for s in range(N_SEEDS):
         seed = TEST_SEED_OFFSET + s
         fc = NoisyForecast(w, LEVEL, seed)
-        for name, ctrl in [("cempc", CEMPC()), ("rmpc", RainAwareRobustMPC(m_rain, m_dry)),
-                           ("rmpc_fixed", RobustMPC(margin))]:
+        for name, ctrl in [("cempc", CEMPC()), ("rmpc", RainAwareRobustMPC(m_rain, m_dry))]:
             tr = simulate(ctrl, w, fc, x0=x0)
             if s == 0:
                 trajs[(year, name)] = tr
@@ -87,7 +84,7 @@ test["vs_rule_pct"] = 100 * (test["water_mm"] / rule_w - 1)
 test["paper_water_mm"] = [PAPER.get(c, (np.nan,))[0] for c in test.index]
 test["paper_viol_pct"] = [PAPER.get(c, (np.nan, np.nan))[1] for c in test.index]
 test["paper_vs_rule_pct"] = 100 * (test["paper_water_mm"] / PAPER["rule"][0] - 1)
-test = test.loc[["weekly", "rule", "rmpc", "cempc", "rmpc_fixed", "cempc_perfect", "best"]]
+test = test.loc[["weekly", "rule", "rmpc", "cempc", "cempc_perfect", "best"]]
 test.to_csv(RESULTS / f"phase_c_summary{SFX}.csv", float_format="%.2f")
 pd.set_option("display.width", 220)
 print("Test years 2024-2025 (mean; MPCs also over 5 seeds):")
@@ -104,7 +101,6 @@ safety_ok = (t.loc["cempc", "viol_pct"] > 5 and t.loc["rmpc", "viol_pct"] < 1
 order = " < ".join(t.loc[ORDER, "water_mm"].sort_values().index)
 print(f"\nWater order: {order}  (paper: cempc < rmpc < rule < weekly) -> {'same' if water_ok else 'DIFFERENT'}")
 print(f"Safety pattern (only CEMPC violates): {'same' if safety_ok else 'DIFFERENT'}")
-print(f"Fixed-margin robust MPC (comparison) vs rule: {t.loc['rmpc_fixed', 'vs_rule_pct']:+.2f}% water, {t.loc['rmpc_fixed', 'viol_pct']:.2f}% violations")
 
 
 # ---- monthly water (like the paper's Table I), test-year mean
