@@ -16,7 +16,7 @@ from data import load_weather_6h, season
 from simulator import simulate, metrics, initial_state
 from forecast import NoisyForecast
 from margin import compute_margin, compute_margin_rain_aware, TEST_SEED_OFFSET
-from controllers.mpc import CEMPC, RobustMPC, RainAwareRobustMPC
+from controllers.mpc import CEMPC, RainAwareRobustMPC
 
 LEVEL = 1.0
 SEASON = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_SEASON   # "year" (main) or "dry" (May-Oct)
@@ -37,8 +37,7 @@ for year in TEST_YEARS:
     x0 = initial_state(year, SEASON, W)
     for s in range(5):
         seed = TEST_SEED_OFFSET + s
-        for name, make in [("cempc", CEMPC), ("rmpc", lambda: RainAwareRobustMPC(m_rain, m_dry)),
-                           ("rmpc_fixed", lambda: RobustMPC(m))]:
+        for name, make in [("cempc", CEMPC), ("rmpc", lambda: RainAwareRobustMPC(m_rain, m_dry))]:
             c = make()
             tr = simulate(c, w, NoisyForecast(w, LEVEL, seed), x0=x0)
             rows.append({"year": year, "controller": name, "seed": seed, "fallbacks": c.n_fallback,
@@ -52,9 +51,8 @@ print(df.groupby(["year", "controller"])[["water_mm", "viol_pct", "viol_steps", 
 
 fig, axes = plt.subplots(1, 2, figsize=(12, 4), gridspec_kw={"width_ratios": [1, 2]})
 lead = 6 * np.arange(1, 9)
-axes[0].bar(lead - 1.6, m_rain, width=1.5, color="#08519c", label="rain-aware: rain in forecast")
-axes[0].bar(lead, m_dry, width=1.5, color="#6baed6", label="rain-aware: no rain")
-axes[0].bar(lead + 1.6, m, width=1.5, color="#d9d9d9", label="fixed (comparison)")
+axes[0].bar(lead - 1.0, m_rain, width=1.8, color="#08519c", label="rain in forecast")
+axes[0].bar(lead + 1.0, m_dry, width=1.8, color="#6baed6", label="no rain in forecast")
 axes[0].legend(frameon=False, fontsize=8, loc="upper left")
 axes[0].set_xticks(6 * np.arange(1, 9))
 axes[0].set_xlabel("Steps ahead in the plan [h]")
@@ -70,8 +68,7 @@ else:
     sl = slice("2024-07-08", "2024-07-14")
     WEEK_TXT = "One week, July 2024"
 ymax = 30.0
-for name, col, lab in [("cempc", "#e6550d", "CEMPC"), ("rmpc", "#3182bd", "Robust MPC (rain-aware)"),
-                       ("rmpc_fixed", "#9ecae1", "Robust MPC, fixed margin")]:
+for name, col, lab in [("cempc", "#e6550d", "CEMPC"), ("rmpc", "#3182bd", "Robust MPC")]:
     tr = keep[(2024, name)].loc[sl]
     axes[1].step(tr.index, tr["x_next"], where="post", color=col, lw=1.6, label=lab)
     ymax = max(ymax, tr["x_next"].max())

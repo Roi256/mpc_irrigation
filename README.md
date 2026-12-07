@@ -73,10 +73,10 @@ python run_phase_c.py dry           # May-Oct
 python run_margin_percentile.py wet # robust margin at the 95th/90th/80th percentile
 ```
 `results/phase_c_summary_{year,dry}.csv` (test-year means vs the paper) and `results/phase_c_monthly_{year,dry}.csv` are kept in Git.
-Controllers in Phase C: weekly schedule, simple rule, robust MPC (rain-aware margin, D-32), CEMPC; the approved fixed-margin robust MPC (D-06) is run as a comparison (`rmpc_fixed`).
+Controllers in Phase C: weekly schedule, simple rule, robust MPC (rain-aware margin, D-32), CEMPC. `RobustMPC(margin)` (fixed margin, the proposal's version, D-06) stays in the code but is no longer run.
 
 Forecasts: `NoisyForecast(weather, level, seed)` (src/forecast.py). level 0 = perfect, 1 = typical real
 1–2 day forecast, 2 = poor. Error sizes are in `NOISE` (Decision Log D-23). `f.w` holds the forecast
 errors w = net_true − v_hat for every step and lead (used for the robust margin m(k)).
-MPC: `src/controllers/mpc.py` — `CEMPC()` and `RobustMPC(margin)` (cvxpy, CLARABEL, D-25).
-Robust margin: `src/margin.py` — `compute_margin(weather, level)` (95th percentile, calibration seeds 0–9; test runs use seeds 100+).
+MPC: `src/controllers/mpc.py` — `CEMPC()`, `RainAwareRobustMPC(m_rain, m_dry)` and the older `RobustMPC(margin)` (cvxpy, CLARABEL, D-25).
+Robust margin: `src/margin.py` — `compute_margin_rain_aware(weather, level)` and `compute_margin(weather, level)` (95th percentile, calibration seeds 0–9; test runs use seeds 100+).
