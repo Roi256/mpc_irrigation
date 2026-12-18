@@ -167,7 +167,7 @@ def main():
     ax.set_xticks(x[::3])
     ax.set_xticklabels([d.strftime("%b %Y") for d in m.index[::3]], rotation=0)
     ax.set_ylabel("mm per month")
-    ax.set_title("Bet Dagan: monthly rain vs. evapotranspiration, 2023–2025")
+    ax.set_title("Bet Dagan: monthly rain vs. evapotranspiration, 2022–2025")
     ax.legend(frameon=False)
     for s in ["top", "right"]:
         ax.spines[s].set_visible(False)
