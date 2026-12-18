@@ -1,6 +1,6 @@
 # MPC Irrigation – Decision Log
 
-> Snapshot of the live decision log (https://claude.ai/artifact/XK59vKPfnNfW9LPgTBsZ3e), 5 Dec 2026.
+> Snapshot of the live decision log (https://claude.ai/artifact/XK59vKPfnNfW9LPgTBsZ3e), 18 Dec 2026.
 > The live doc is the master copy; IDs (D-xx) match the comments in the code.
 
 ## How to use this log
@@ -34,7 +34,7 @@ Three seasons, each labelled by the year it ends in: the whole year (main result
 | --- | --- | --- | --- | --- | --- | --- |
 | D-10 | Calibration / test split | Tune baselines and compute m(k) on 2023. Test on 2024 and 2025. | Same idea as the paper (2016 to learn, 2017 to test). Test data never used for tuning. | Professor email 2 | Decided | Evaluation |
 | D-11 | Season | Main: the whole year, 1 Jan – 31 Dec (1,460 steps). Comparison with the paper: the rainy season, 1 Nov – 30 Apr (e.g. 2023 = Nov 2022 – Apr 2023). Short extra: 1 May – 31 Oct, the paper's months. Baselines and margins are tuned separately for each season on its 2023 season. | About 95% of Israel's rain falls in Nov–Apr; May–Oct has only 14–33 mm, so it cannot test the paper's central idea (a rain forecast lets MPC skip watering). Iowa's May–Oct is rainy, so the Israeli whole year is closer to the paper's conditions than the Israeli summer. The comparison with the paper is made season to season by rain: the Israeli rainy season has 320–565 mm, close to Iowa's May–Oct (about 620 mm, NOAA 1991–2020 normals). There the weekly schedule costs +50% (paper +59%) and CEMPC saves 3.7% (paper 4.7%). The same time slots as the paper. | Our choice, data check | Decided | Data |
-| D-12 | Initial soil water | x0 is computed for each season: simulate the 30 days before the season start with the simple rule (δ = 33, C = 3), starting from 30 mm, and take the soil water at the start. Whole year (December warm-up): 47.7, 32.2, 121.4 mm for 2023–2025 (the last after a late-December storm). Rainy season (October warm-up): 32.2, 31.8, 32.5 mm. May–Oct (April warm-up): 32.4, 31.7, 33.8 mm. | Uses the real weather instead of a number picked by hand. The warm-up start value hardly matters: starting at 60 mm instead of 30 changes x0 by at most 2.3 mm. x0 itself matters little: 30 vs. 60 mm changes a May–Oct season's water by 24 mm (1.6%). | Our choice, data check | Proposed | Evaluation |
+| D-12 | Initial soil water | x0 is computed for each season: simulate the 30 days before the season start with the simple rule (δ = 33, C = 3), starting from 30 mm, and take the soil water at the start. Whole year (December warm-up): 47.7, 32.2, 121.4 mm for 2023–2025 (the last after a late-December storm). Rainy season (October warm-up): 32.2, 31.8, 32.5 mm. May–Oct (April warm-up): 32.4, 31.7, 33.8 mm. | Uses the real weather instead of a number picked by hand. The warm-up start value hardly matters: starting at 60 mm instead of 30 changes x0 by at most 2.3 mm. x0 itself matters little: 30 vs. 60 mm changes a May–Oct season's water by 24 mm (1.6%). | Our choice, data check | Decided | Evaluation |
 | D-13 | Metrics | Total water Σu; % of steps ending below 30 mm; worst deficit; drainage loss Σc·x; night share of water; number of irrigation steps | Total water and violations are the paper's two measures; the others explain the results and serve Addition 2. | Proposal, professor email 2 | Decided | Evaluation |
 | D-14 | Day and night | Day = 06–18 local (blocks 06–12, 12–18). Night = 18–06 (blocks 18–24, 00–06). | Matches the 6-h grid and the 4-step lifting. | Our choice | Decided | Add. 2 |
 | D-15 | Weather data | IMS Bet Dagan station, 10-min records, 1 Jan 2022 – 31 Dec 2025 (2022 added on 5 Dec 2026 for the rainy season 2022/23) | Central Israel, close to farmland, full 3 years available. | Our choice | Decided | Data |
@@ -80,6 +80,7 @@ Addition 1 follows the season structure: whole year first, the rainy season as t
 
 | Date | ID | Change |
 | --- | --- | --- |
+| 2026-12-18 | D-12 | Initial soil water (30-day warm-up) confirmed by both of us: Proposed → Decided. |
 | 2026-12-07 | D-06, D-32 | Fixed-margin robust MPC removed from the runs, figures and report; only the rain-aware robust MPC remains. |
 | 2026-12-05 | D-11, D-15, D-22, D-24, D-27 | Rainy season (Nov–Apr) added as the comparison with the paper; 2022 data added; May–Oct reduced to a short extra; baselines and margins re-tuned per season. |
 | 2026-12-05 | D-32, D-06, D-33 | Robust MPC changed to the rain-aware margin; fixed margin kept as a comparison; 95% percentile kept; closed-loop conservatism mentioned in one paragraph. |
